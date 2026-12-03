@@ -45,7 +45,7 @@ Reference values from the verified Week 10 run:
 | Ahmed Walid | Model Architect | `week12/ahmed-models` | `src/models.py` + three model configs |
 | Sara Saeed | Experimentation Engineer | `week12/sara-experiments` | `src/train.py`, experiment matrix, `results.csv`, best-model selection |
 | Nadine Mohamed | Evaluation & Deployment Engineer | `week12/nadine-evaluation` | `src/evaluate.py`, evaluation notebook, comparison and error analysis |
-| Sama Islam Mohamed H (24100563) | Documentation & Reproducibility QA Engineer | `week12/sama-docs` | Progress log, independent reproducibility audit, consolidated Week 12 report |
+| Sama Islam Mohamed H | Documentation & Reproducibility QA Engineer | `week12/sama-docs` | Progress log, independent reproducibility audit, consolidated Week 12 report |
 | Yousif Emad Hassan | Tech Lead (leader only) | — | Review, approval, merging, sign-off. No coding task. |
 
 Merge order: **Judy → Ahmed → Sara → Nadine → Sama**. Each PR goes into the integration branch `week12`, and Yousif merges `week12` into `main` after sign-off.
@@ -245,7 +245,7 @@ Merge order: **Judy → Ahmed → Sara → Nadine → Sama**. Each PR goes into 
 
 ---
 
-## 6) Sama Islam Mohamed H (24100563) — Documentation & Reproducibility QA Engineer
+## 6) Sama Islam Mohamed H — Documentation & Reproducibility QA Engineer
 
 **Goal:** keep Week 12 documented and independently reproducible, without changing anyone's code or results.
 
