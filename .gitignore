@@ -8,3 +8,8 @@ data/*.zip
 # Python bytecode generated during local verification
 __pycache__/
 *.py[cod]
+
+# Week 12 generated artifacts
+experiments/week12/data/*.npy
+experiments/week12/data/*.joblib
+models/week12/
