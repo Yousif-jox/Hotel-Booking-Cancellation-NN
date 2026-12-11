@@ -1,0 +1,152 @@
+{
+  "runs": [
+    {
+      "tag": "shallow_adam_1e3",
+      "base": "configs/week12_shallow.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "dropout": 0,
+        "l2": 0,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "shallow_sgd_1e2",
+      "base": "configs/week12_shallow.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "sgd",
+        "learning_rate": 0.01,
+        "batch_size": 256,
+        "dropout": 0,
+        "l2": 0,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "shallow_momentum_1e2",
+      "base": "configs/week12_shallow.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "sgd_momentum",
+        "learning_rate": 0.01,
+        "batch_size": 256,
+        "dropout": 0,
+        "l2": 0,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_adam_1e3",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "dropout": 0.3,
+        "l2": 0.0001,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_adam_1e4",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.0001,
+        "batch_size": 256,
+        "dropout": 0.3,
+        "l2": 0.0001,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_momentum_1e2",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "sgd_momentum",
+        "learning_rate": 0.01,
+        "batch_size": 256,
+        "dropout": 0.3,
+        "l2": 0.0001,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_batch64",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "dropout": 0.3,
+        "l2": 0.0001,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_no_dropout",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "dropout": 0,
+        "l2": 0.0001,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_dropout05",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "dropout": 0.5,
+        "l2": 0.0001,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_no_l2",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "dropout": 0.3,
+        "l2": 0,
+        "early_stopping_enabled": true
+      }
+    },
+    {
+      "tag": "deep_no_earlystop",
+      "base": "configs/week12_deep.json",
+      "seed": 42,
+      "overrides": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 256,
+        "dropout": 0.3,
+        "l2": 0.0001,
+        "early_stopping_enabled": false
+      }
+    }
+  ],
+  "stability": {
+    "tag": "best_seed123",
+    "seed": 123,
+    "source": "best early-stopping run by validation F1 then AUC"
+  }
+}
