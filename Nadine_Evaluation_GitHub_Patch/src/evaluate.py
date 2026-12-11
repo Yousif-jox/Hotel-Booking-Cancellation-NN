@@ -24,9 +24,9 @@ from sklearn.metrics import (
 )
 
 DEFAULT_MODELS = {
-    "shallow_adam_1e3": "models/week12/shallow_adam_1e3.keras",
-    "deep_adam_1e3": "models/week12/deep_adam_1e3.keras",
-    "deep_adam_1e4": "models/week12/deep_adam_1e4.keras",
+    "shallow_adam_1e3": "Nadine_Evaluation_GitHub_Patch/models/week12/shallow_adam_1e3.keras",
+    "deep_adam_1e3": "Nadine_Evaluation_GitHub_Patch/models/week12/deep_adam_1e3.keras",
+    "deep_adam_1e4": "Nadine_Evaluation_GitHub_Patch/models/week12/deep_adam_1e4.keras",
 }
 
 def evaluate_one(name: str, model_path: Path, X: np.ndarray, y_true: np.ndarray,
