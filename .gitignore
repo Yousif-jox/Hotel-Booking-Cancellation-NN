@@ -13,3 +13,7 @@ __pycache__/
 experiments/week12/data/*.npy
 experiments/week12/data/*.joblib
 models/week12/
+evaluation/week12/
+
+# Week 12 rerun artifacts
+experiments/week12/*_check/

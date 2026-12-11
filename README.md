@@ -413,7 +413,97 @@ The commands assume that the dependencies are installed and the dataset is avail
 
 ---
 
-## 9. Team Members and Responsibilities
+## 9. Week 12: Neural-Network Development and Experimentation
+
+**Status: Neural-network development and experimentation completed; validation evaluation reproduced. The evaluation notebook, written error analysis, and test-set evaluation remain open.**
+
+### 9.1 NN-Ready Data
+
+`src/data_nn.py` converts the Week 10 preprocessing pipeline into dense `float32` arrays and a serialized preprocessor:
+
+| Split | Rows | Features |
+|---|---:|---:|
+| Training | 83,573 | 869 |
+| Validation | 17,908 | 869 |
+| Testing | 17,909 | 869 |
+
+Train-only class weights are 0.794179 for class 0 and 1.349824 for class 1. `data_manifest.json` records shapes, dtypes, class rates, checksums, and library versions.
+
+### 9.2 Architectures
+
+`src/models.py` implements three MLPs:
+
+| Model | Hidden layers | Parameters |
+|---|---|---:|
+| Shallow | 32 | 27,873 |
+| Deep | 128-64-32 with dropout, L2, and BatchNormalization | 122,625 (448 non-trainable) |
+| Tuned | Final configuration of the selected run | 122,625 |
+
+### 9.3 Experiments
+
+`src/train.py` and `src/run_grid.py` run the fixed matrix of 11 seed-42 configurations plus a seed-123 stability check. Early stopping, best-validation checkpointing, and CSV logging are enabled for every run; class weights come from the training split.
+
+| Run | Validation F1 (canceled) | Validation ROC-AUC |
+|---|---:|---:|
+| `deep_adam_1e4` (selected) | **0.7910** | **0.9288** |
+| `deep_momentum_1e2` | 0.7871 | 0.9275 |
+| `deep_no_l2` | 0.7872 | 0.9266 |
+| `deep_batch64` | 0.7845 | 0.9259 |
+| `deep_dropout05` | 0.7842 | 0.9247 |
+| `deep_no_dropout` | 0.7834 | 0.9238 |
+| `deep_adam_1e3` | 0.7782 | 0.9246 |
+| `shallow_adam_1e3` | 0.7730 | 0.9169 |
+| `shallow_momentum_1e2` | 0.7654 | 0.9148 |
+| `shallow_sgd_1e2` | 0.7557 | 0.9050 |
+
+Model selection uses validation F1 with ROC-AUC as tie-break (`experiments/week12/selection.md`). The test split was not used for training or selection.
+
+### 9.4 Selected Model
+
+The selected run is `deep_adam_1e4`:
+
+| Metric | Validation |
+|---|---:|
+| Accuracy | 0.8347 |
+| Precision, canceled | 0.7436 |
+| Recall, canceled | 0.8449 |
+| F1, canceled | 0.7910 |
+| Macro F1 | 0.8271 |
+| ROC-AUC | 0.9288 |
+
+Compared with the Week 10 Logistic Regression baseline (F1 0.7281, ROC-AUC 0.8814), the network improves F1 by 0.0630 and ROC-AUC by 0.0474 on the same validation split.
+
+### 9.5 Evaluation and Reproducibility
+
+- `Nadine_Evaluation_GitHub_Patch/src/evaluate.py` evaluates the three supplied checkpoints on the validation split only and reproduces the stored metrics exactly.
+- The same-seed rerun of `shallow_adam_1e3` reproduces the `results.csv` row exactly.
+- Full commands and observed outputs are in `report/week12_reproducibility.md`; the consolidated report is `report/week12_report.md`.
+- The evaluation notebook and written error analysis are still pending.
+
+### 9.6 Reproduction
+
+From the project root, with the dataset at `data/raw/hotel_bookings.csv`:
+
+```bash
+pip install -r requirements.txt
+python -m src.data_nn --data data/raw/hotel_bookings.csv --output experiments/week12/data
+python -m src.run_grid
+```
+
+Training all 12 runs takes several minutes on CPU. To evaluate the supplied checkpoints on the validation split:
+
+```bash
+python Nadine_Evaluation_GitHub_Patch/src/evaluate.py \
+  --data-dir experiments/week12/data \
+  --models-dir Nadine_Evaluation_GitHub_Patch/models/week12 \
+  --output-dir evaluation/week12
+```
+
+Generated arrays, checkpoints, and evaluation outputs are not committed to the repository.
+
+---
+
+## 10. Team Members and Responsibilities
 
 | No. | Team Member | Role | Main Responsibilities |
 |---|---|---|---|
@@ -422,6 +512,7 @@ The commands assume that the dependencies are installed and the dataset is avail
 | 3 | Ahmed Walid | Model Architect | Neural-network architecture design and implementation |
 | 4 | Sara Saeed | Experimentation Engineer | Hyperparameter tuning, optimizer comparison, and ablation studies |
 | 5 | Nadine Mohamed | Evaluation & Deployment Engineer | Model evaluation, error analysis, and inference pipeline |
+| 6 | Sama Islam Mohamed H | Documentation & Reproducibility QA Engineer | Progress log, reproducibility audit, and consolidated Week 12 report |
 
 All team members are expected to contribute to neural-network experimentation, documentation, and GitHub collaboration.
 
@@ -435,7 +526,7 @@ All team members are expected to contribute to neural-network experimentation, d
 
 ---
 
-## 10. Project Structure
+## 11. Project Structure
 
 The active project repository is organized into the following main components:
 
@@ -445,8 +536,11 @@ Hotel-Booking-Cancellation-NN/
 ├── README.md
 ├── requirements.txt
 │
-├── app/
 ├── configs/
+│   ├── week12_shallow.json
+│   ├── week12_deep.json
+│   ├── week12_tuned.json
+│   └── week12_grid.json
 │
 ├── data/
 │   ├── README.md
@@ -456,9 +550,14 @@ Hotel-Booking-Cancellation-NN/
 ├── experiments/
 │   ├── baseline_results.csv
 │   ├── baseline_details.json
-│   └── baseline_report.md
+│   ├── baseline_report.md
+│   └── week12/
+│       ├── data/data_manifest.json
+│       ├── results.csv
+│       ├── selection.md
+│       └── <run_id>/config.json, history.csv, run_metadata.json
 │
-├── models/
+├── models/                     # Generated checkpoints; not committed
 │
 ├── notebooks/
 │   ├── 01_eda.ipynb
@@ -467,10 +566,20 @@ Hotel-Booking-Cancellation-NN/
 │       └── bank_marketing_eda.ipynb
 │
 ├── report/
+│   ├── week12_tasks.md
+│   ├── week12_progress.md
+│   ├── week12_reproducibility.md
+│   └── week12_report.md
+│
+├── Nadine_Evaluation_GitHub_Patch/   # Evaluation and inference handoff
 │
 └── src/
     ├── __init__.py
     ├── data.py
+    ├── data_nn.py
+    ├── models.py
+    ├── train.py
+    ├── run_grid.py
     └── baselines.py
 ```
 
@@ -480,7 +589,7 @@ The raw dataset is not committed to the repository.
 
 ---
 
-## 11. Project Milestones and Progress
+## 12. Project Milestones and Progress
 
 The project follows the suggested course timeline.
 
@@ -510,23 +619,30 @@ The project follows the suggested course timeline.
 | Validation evaluation | Completed |
 | Baseline comparison and documentation | Completed |
 
-### Upcoming Work
+### Milestone 3 – Week 12: Neural-Network Development (End of Week 12)
+
+| Requirement | Status |
+|---|---|
+| NN-ready arrays, class weights, serialized preprocessor | Completed |
+| Three MLP architectures and configurations | Completed |
+| Fixed 12-experiment matrix | Completed |
+| Validation-based model selection | Completed |
+| Independent reproducibility audit | Completed |
+| Validation evaluation of supplied checkpoints | Completed |
+| Evaluation notebook and written error analysis | Pending |
+
+### Remaining Work
 
 The following tasks belong to later project stages and are not claimed as completed:
 
-- Neural-network architecture development.
-- Training three neural-network models.
-- Manual parameter-count calculations.
-- Hyperparameter tuning and experiment tracking.
-- Learning curve analysis.
-- Model ablation studies.
-- Final model selection.
-- Test-set evaluation and error analysis.
-- Inference pipeline and demonstration.
+- Evaluation notebook and error analysis.
+- Test-set evaluation in the final evaluation stage.
+- Final report and presentation.
+- Inference demonstration for new booking records.
 
 ---
 
-## 12. Expected Outcomes
+## 13. Expected Outcomes
 
 - Develop multiple neural-network models for hotel-booking cancellation prediction.
 - Compare neural networks with traditional baseline models.
@@ -536,7 +652,7 @@ The following tasks belong to later project stages and are not claimed as comple
 
 ---
 
-## 13. References
+## 14. References
 
 1. [Hotel Booking Demand dataset on Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand/data)
 2. Antonio, N., de Almeida, A., & Nunes, L. (2019). Hotel booking demand datasets. *Data in Brief, 22*, 41–49.
@@ -547,9 +663,9 @@ The following tasks belong to later project stages and are not claimed as comple
 
 ---
 
-## 14. Project Status
+## 15. Project Status
 
-**Current Phase:** Week 10 – Baselines Ready
+**Current Phase:** Week 12 – Neural-Network Development and Experimentation
 
 ### Completed Activities
 
@@ -564,11 +680,17 @@ The following tasks belong to later project stages and are not claimed as comple
 - [x] Majority-class baseline implemented and evaluated.
 - [x] Logistic Regression baseline implemented and evaluated.
 - [x] Baseline comparison documented.
+- [x] NN-ready data arrays and serialized preprocessor created.
+- [x] Shallow, deep, and tuned MLP architectures implemented.
+- [x] 12-experiment matrix executed with validation-only selection.
+- [x] Best model selected (`deep_adam_1e4`, validation F1 0.7910).
+- [x] Independent reproducibility audit completed.
+- [x] Validation evaluation of the supplied checkpoints reproduced.
 
 ### Upcoming Activities
 
-- [ ] Neural-network development.
-- [ ] Model experimentation and evaluation.
+- [ ] Evaluation notebook and error analysis.
+- [ ] Test-set evaluation in the final evaluation stage.
 - [ ] Final report and presentation.
 
 ---
