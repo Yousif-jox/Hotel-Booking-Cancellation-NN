@@ -1,0 +1,6 @@
+{
+  "seed": 42,
+  "tensorflow": "2.19.1",
+  "numpy": "2.1.3",
+  "manifest_sha256": "572db4a3c4adc5c47d4b8e0b3f18362173ef9d006316b0f3bf7d6a4d2ce665b1"
+}
