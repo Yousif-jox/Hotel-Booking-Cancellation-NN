@@ -84,7 +84,7 @@ The evaluation scripts were executed on the validation split on 2026-12-11:
 | `deep_adam_1e3` | 0.8325 | 0.7635 | 0.7936 | 0.7782 | 0.9246 |
 | `shallow_adam_1e3` | 0.8256 | 0.7461 | 0.8019 | 0.7730 | 0.9169 |
 
-The evaluator reproduces the stored experiment rows exactly and selects `deep_adam_1e4`, consistent with `selection.md`. Evaluation artifacts (metrics CSV, classification reports, confusion-matrix and ROC plots) were generated locally and are not committed.
+The evaluator reproduces the stored experiment rows exactly and selects `deep_adam_1e4`, consistent with `selection.md`. Evaluation artifacts (metrics CSV, classification reports, confusion-matrix and ROC plots) are generated locally and are not committed. The full comparison and segment error analysis are documented in `report/week12_evaluation.md` and executed in `notebooks/02_week12_evaluation.ipynb`.
 
 ## 7. Reproducibility
 
@@ -105,11 +105,20 @@ Full commands, exit status, and observed output are in `report/week12_reproducib
 | Week 12 `deep_adam_1e4` | **0.7910** | **0.9288** |
 | Difference | **+0.0630** | **+0.0474** |
 
+## 8. Error analysis
+
+Error analysis on the validation split (full tables in `report/week12_evaluation.md`) shows:
+
+- Lead time is the dominant error factor: bookings made 0–7 days ahead have F1 0.403 and 71.8% missed cancellations, while bookings made more than 180 days ahead exceed F1 0.90.
+- `deposit_type` separates easy and hard cases: Non Refund bookings are predicted almost perfectly (F1 0.999), while No Deposit bookings — 15,705 validation rows — have F1 0.700 and 23.0% missed cancellations.
+- Online TA is the largest weak market segment (F1 0.689, 19.5% missed); Groups and Offline TA/TO exceed F1 0.91. Direct bookings cancel rarely and are the hardest to catch (73.5% missed).
+- One previous cancellation is strongly predictive (F1 0.991); guests with no prior cancellations carry most false negatives.
+
 ## 9. Limitations
 
 1. All reported figures are validation metrics; the test set remains sealed.
-2. The evaluation notebook and written error analysis are not yet in the repository.
-3. The evaluation code and checkpoints currently live in `Nadine_Evaluation_GitHub_Patch/`; integrating them into `src/` and removing the committed checkpoint binaries is recommended.
+2. Checkpoints are generated locally by `src.run_grid` and are not stored in the repository.
+3. Segment analysis uses a fixed 0.5 threshold; no threshold tuning was performed beyond model selection.
 4. `deep_no_earlystop` does not isolate the effect of early stopping because the best-validation checkpoint is always used.
 5. `deep_adam_1e4` and `deep_momentum_1e2` differ in both optimizer and learning rate; that comparison is joint, not isolated.
 
@@ -117,12 +126,11 @@ Full commands, exit status, and observed output are in `report/week12_reproducib
 
 | Owner | Action |
 |---|---|
-| Nadine | Add `notebooks/02_week12_evaluation.ipynb`, the written evaluation report, and the error analysis by hotel, deposit type, lead-time bins, market segment, and previous cancellations. |
-| Nadine | Move `evaluate.py` and `inference.py` into `src/` and remove committed `.keras` binaries. |
+| Nadine | Review `report/week12_evaluation.md` and `notebooks/02_week12_evaluation.ipynb` against `src/evaluate.py` and `src/inference.py`. |
 | Sama | Review this consolidated report and the reproducibility audit against the final repository state. |
 | Yousif | Final `week12` → `main` sync and sign-off. |
 | Team | Run the sealed test-set evaluation in the final evaluation stage only. |
 
 ## 11. Conclusion
 
-The Week 12 experiment ledger identifies `deep_adam_1e4` as the strongest recorded run, with validation F1 0.7910 and ROC-AUC 0.9288, improving F1 over the Week 10 Logistic Regression baseline by 0.0630. The data pipeline, model builders, training rerun, and evaluation were independently reproduced from the `week12` branch. The remaining work is the evaluation notebook and error analysis, plus final test-set evaluation at the end of the project.
+The Week 12 experiment ledger identifies `deep_adam_1e4` as the strongest recorded run, with validation F1 0.7910 and ROC-AUC 0.9288, improving F1 over the Week 10 Logistic Regression baseline by 0.0630. The data pipeline, model builders, training rerun, evaluation, and segment error analysis were independently reproduced from the `week12` branch. The remaining work is the sealed test-set evaluation at the final stage of the project.

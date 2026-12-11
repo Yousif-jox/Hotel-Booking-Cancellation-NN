@@ -415,7 +415,7 @@ The commands assume that the dependencies are installed and the dataset is avail
 
 ## 9. Week 12: Neural-Network Development and Experimentation
 
-**Status: Neural-network development and experimentation completed; validation evaluation reproduced. The evaluation notebook, written error analysis, and test-set evaluation remain open.**
+**Status: Neural-network development, experimentation, validation evaluation, and error analysis completed. Test-set evaluation remains open for the final stage.**
 
 ### 9.1 NN-Ready Data
 
@@ -475,10 +475,12 @@ Compared with the Week 10 Logistic Regression baseline (F1 0.7281, ROC-AUC 0.881
 
 ### 9.5 Evaluation and Reproducibility
 
-- `Nadine_Evaluation_GitHub_Patch/src/evaluate.py` evaluates the three supplied checkpoints on the validation split only and reproduces the stored metrics exactly.
+- `src/evaluate.py` evaluates the three supplied checkpoints on the validation split only and reproduces the stored metrics exactly.
+- `notebooks/02_week12_evaluation.ipynb` contains the model comparison, confusion matrix, ROC curve, classification report, and segment error analysis.
+- Error analysis by hotel, deposit type, lead-time bins, market segment, and previous cancellations is documented in `report/week12_evaluation.md`.
 - The same-seed rerun of `shallow_adam_1e3` reproduces the `results.csv` row exactly.
 - Full commands and observed outputs are in `report/week12_reproducibility.md`; the consolidated report is `report/week12_report.md`.
-- The evaluation notebook and written error analysis are still pending.
+- `src/inference.py` provides a reusable predictor for new booking records.
 
 ### 9.6 Reproduction
 
@@ -490,14 +492,13 @@ python -m src.data_nn --data data/raw/hotel_bookings.csv --output experiments/we
 python -m src.run_grid
 ```
 
-Training all 12 runs takes several minutes on CPU. To evaluate the supplied checkpoints on the validation split:
+Training all 12 runs takes several minutes on CPU. To evaluate the checkpoints on the validation split:
 
 ```bash
-python Nadine_Evaluation_GitHub_Patch/src/evaluate.py \
-  --data-dir experiments/week12/data \
-  --models-dir Nadine_Evaluation_GitHub_Patch/models/week12 \
-  --output-dir evaluation/week12
+python -m src.evaluate
 ```
+
+This writes metrics, classification reports, confusion matrices, ROC curves, and the model comparison to `evaluation/week12/` (generated, not committed).
 
 Generated arrays, checkpoints, and evaluation outputs are not committed to the repository.
 
@@ -561,6 +562,7 @@ Hotel-Booking-Cancellation-NN/
 │
 ├── notebooks/
 │   ├── 01_eda.ipynb
+│   ├── 02_week12_evaluation.ipynb
 │   └── legacy/
 │       ├── README.md
 │       └── bank_marketing_eda.ipynb
@@ -569,9 +571,8 @@ Hotel-Booking-Cancellation-NN/
 │   ├── week12_tasks.md
 │   ├── week12_progress.md
 │   ├── week12_reproducibility.md
+│   ├── week12_evaluation.md
 │   └── week12_report.md
-│
-├── Nadine_Evaluation_GitHub_Patch/   # Evaluation and inference handoff
 │
 └── src/
     ├── __init__.py
@@ -580,6 +581,8 @@ Hotel-Booking-Cancellation-NN/
     ├── models.py
     ├── train.py
     ├── run_grid.py
+    ├── evaluate.py
+    ├── inference.py
     └── baselines.py
 ```
 
@@ -629,13 +632,12 @@ The project follows the suggested course timeline.
 | Validation-based model selection | Completed |
 | Independent reproducibility audit | Completed |
 | Validation evaluation of supplied checkpoints | Completed |
-| Evaluation notebook and written error analysis | Pending |
+| Evaluation notebook and written error analysis | Completed |
 
 ### Remaining Work
 
 The following tasks belong to later project stages and are not claimed as completed:
 
-- Evaluation notebook and error analysis.
 - Test-set evaluation in the final evaluation stage.
 - Final report and presentation.
 - Inference demonstration for new booking records.
@@ -686,10 +688,10 @@ The following tasks belong to later project stages and are not claimed as comple
 - [x] Best model selected (`deep_adam_1e4`, validation F1 0.7910).
 - [x] Independent reproducibility audit completed.
 - [x] Validation evaluation of the supplied checkpoints reproduced.
+- [x] Evaluation notebook executed and written error analysis completed.
 
 ### Upcoming Activities
 
-- [ ] Evaluation notebook and error analysis.
 - [ ] Test-set evaluation in the final evaluation stage.
 - [ ] Final report and presentation.
 
