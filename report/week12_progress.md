@@ -43,11 +43,12 @@ This log records what each member finished, the runs that were executed, blocker
 
 ## Day 4 — Evaluation and documentation (Nadine, Sama)
 
-**Status: Evaluation executed; documentation complete; notebook and error analysis still pending.**
+**Status: Completed.**
 
-- Nadine delivered `evaluate.py`, `inference.py`, and three Keras checkpoints under `Nadine_Evaluation_GitHub_Patch/` (PR #10).
-- The audit ran the evaluator on the validation split. It reproduces the stored metrics exactly and selects `deep_adam_1e4` with F1 0.7910 and ROC-AUC 0.9288.
-- `report/week12_reproducibility.md`, `report/week12_report.md`, and the README Week 12 section are delivered in this pull request.
-- Still missing: the evaluation notebook (`notebooks/02_week12_evaluation.ipynb`), the written evaluation report, confusion-matrix/ROC outputs in the repository, and error analysis by hotel, deposit type, lead-time bins, market segment, and previous cancellations.
+- Nadine's `evaluate.py` and `inference.py` are integrated into `src/`; the three `.keras` checkpoints were moved out of version control to `models/week12/` (generated artifacts).
+- The evaluator reproduces the stored metrics exactly and selects `deep_adam_1e4` with F1 0.7910 and ROC-AUC 0.9288.
+- `notebooks/02_week12_evaluation.ipynb` was executed: it contains the model comparison, confusion matrix, ROC curve, classification report, and segment error analysis.
+- `report/week12_evaluation.md`, `report/week12_reproducibility.md`, `report/week12_report.md`, and the README Week 12 section are delivered in this pull request.
+- Error analysis covers hotel type, deposit type, lead-time bins, market segment, and previous cancellations (see `report/week12_evaluation.md`).
 
 **Decision:** validation metrics are used for comparison only; test-set evaluation remains scheduled for the final stage.
