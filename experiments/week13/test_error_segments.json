@@ -1,0 +1,399 @@
+{
+  "lead_time": [
+    {
+      "segment": "31-90",
+      "rows": 4466,
+      "canceled": 1716,
+      "fp": 711,
+      "fn": 257,
+      "share_fp": 0.3659,
+      "share_fn": 0.2614,
+      "fp_rate": 0.2585,
+      "fn_rate": 0.1498
+    },
+    {
+      "segment": "91-180",
+      "rows": 3874,
+      "canceled": 1673,
+      "fp": 599,
+      "fn": 144,
+      "share_fp": 0.3083,
+      "share_fn": 0.1465,
+      "fp_rate": 0.2721,
+      "fn_rate": 0.0861
+    },
+    {
+      "segment": "181-365",
+      "rows": 3286,
+      "canceled": 1841,
+      "fp": 318,
+      "fn": 73,
+      "share_fp": 0.1637,
+      "share_fn": 0.0743,
+      "fp_rate": 0.2201,
+      "fn_rate": 0.0397
+    },
+    {
+      "segment": "0-7",
+      "rows": 2957,
+      "canceled": 277,
+      "fp": 35,
+      "fn": 195,
+      "share_fp": 0.018,
+      "share_fn": 0.1984,
+      "fp_rate": 0.0131,
+      "fn_rate": 0.704
+    },
+    {
+      "segment": "8-30",
+      "rows": 2826,
+      "canceled": 777,
+      "fp": 278,
+      "fn": 313,
+      "share_fp": 0.1431,
+      "share_fn": 0.3184,
+      "fp_rate": 0.1357,
+      "fn_rate": 0.4028
+    },
+    {
+      "segment": "365+",
+      "rows": 500,
+      "canceled": 350,
+      "fp": 2,
+      "fn": 1,
+      "share_fp": 0.001,
+      "share_fn": 0.001,
+      "fp_rate": 0.0133,
+      "fn_rate": 0.0029
+    }
+  ],
+  "deposit_type": [
+    {
+      "segment": "No Deposit",
+      "rows": 15725,
+      "canceled": 4481,
+      "fp": 1939,
+      "fn": 981,
+      "share_fp": 0.9979,
+      "share_fn": 0.998,
+      "fp_rate": 0.1724,
+      "fn_rate": 0.2189
+    },
+    {
+      "segment": "Non Refund",
+      "rows": 2163,
+      "canceled": 2148,
+      "fp": 4,
+      "fn": 1,
+      "share_fp": 0.0021,
+      "share_fn": 0.001,
+      "fp_rate": 0.2667,
+      "fn_rate": 0.0005
+    },
+    {
+      "segment": "Refundable",
+      "rows": 21,
+      "canceled": 5,
+      "fp": 0,
+      "fn": 1,
+      "share_fp": 0.0,
+      "share_fn": 0.001,
+      "fp_rate": 0.0,
+      "fn_rate": 0.2
+    }
+  ],
+  "market_segment": [
+    {
+      "segment": "Online TA",
+      "rows": 8403,
+      "canceled": 3093,
+      "fp": 1675,
+      "fn": 539,
+      "share_fp": 0.8621,
+      "share_fn": 0.5483,
+      "fp_rate": 0.3154,
+      "fn_rate": 0.1743
+    },
+    {
+      "segment": "Offline TA/TO",
+      "rows": 3675,
+      "canceled": 1261,
+      "fp": 123,
+      "fn": 98,
+      "share_fp": 0.0633,
+      "share_fn": 0.0997,
+      "fp_rate": 0.051,
+      "fn_rate": 0.0777
+    },
+    {
+      "segment": "Groups",
+      "rows": 2939,
+      "canceled": 1797,
+      "fp": 57,
+      "fn": 52,
+      "share_fp": 0.0293,
+      "share_fn": 0.0529,
+      "fp_rate": 0.0499,
+      "fn_rate": 0.0289
+    },
+    {
+      "segment": "Direct",
+      "rows": 1961,
+      "canceled": 313,
+      "fp": 56,
+      "fn": 227,
+      "share_fp": 0.0288,
+      "share_fn": 0.2309,
+      "fp_rate": 0.034,
+      "fn_rate": 0.7252
+    },
+    {
+      "segment": "Corporate",
+      "rows": 786,
+      "canceled": 152,
+      "fp": 24,
+      "fn": 52,
+      "share_fp": 0.0124,
+      "share_fn": 0.0529,
+      "fp_rate": 0.0379,
+      "fn_rate": 0.3421
+    },
+    {
+      "segment": "Complementary",
+      "rows": 114,
+      "canceled": 11,
+      "fp": 6,
+      "fn": 11,
+      "share_fp": 0.0031,
+      "share_fn": 0.0112,
+      "fp_rate": 0.0583,
+      "fn_rate": 1.0
+    },
+    {
+      "segment": "Aviation",
+      "rows": 31,
+      "canceled": 7,
+      "fp": 2,
+      "fn": 4,
+      "share_fp": 0.001,
+      "share_fn": 0.0041,
+      "fp_rate": 0.0833,
+      "fn_rate": 0.5714
+    }
+  ],
+  "hotel": [
+    {
+      "segment": "City Hotel",
+      "rows": 11835,
+      "canceled": 5011,
+      "fp": 1405,
+      "fn": 681,
+      "share_fp": 0.7231,
+      "share_fn": 0.6928,
+      "fp_rate": 0.2059,
+      "fn_rate": 0.1359
+    },
+    {
+      "segment": "Resort Hotel",
+      "rows": 6074,
+      "canceled": 1623,
+      "fp": 538,
+      "fn": 302,
+      "share_fp": 0.2769,
+      "share_fn": 0.3072,
+      "fp_rate": 0.1209,
+      "fn_rate": 0.1861
+    }
+  ],
+  "customer_type": [
+    {
+      "segment": "Transient",
+      "rows": 13423,
+      "canceled": 5475,
+      "fp": 1807,
+      "fn": 835,
+      "share_fp": 0.93,
+      "share_fn": 0.8494,
+      "fp_rate": 0.2274,
+      "fn_rate": 0.1525
+    },
+    {
+      "segment": "Transient-Party",
+      "rows": 3724,
+      "canceled": 935,
+      "fp": 120,
+      "fn": 133,
+      "share_fp": 0.0618,
+      "share_fn": 0.1353,
+      "fp_rate": 0.043,
+      "fn_rate": 0.1422
+    },
+    {
+      "segment": "Contract",
+      "rows": 649,
+      "canceled": 214,
+      "fp": 14,
+      "fn": 13,
+      "share_fp": 0.0072,
+      "share_fn": 0.0132,
+      "fp_rate": 0.0322,
+      "fn_rate": 0.0607
+    },
+    {
+      "segment": "Group",
+      "rows": 113,
+      "canceled": 10,
+      "fp": 2,
+      "fn": 2,
+      "share_fp": 0.001,
+      "share_fn": 0.002,
+      "fp_rate": 0.0194,
+      "fn_rate": 0.2
+    }
+  ],
+  "previous_cancellations": [
+    {
+      "segment": "0",
+      "rows": 16906,
+      "canceled": 5717,
+      "fp": 1928,
+      "fn": 971,
+      "share_fp": 0.9923,
+      "share_fn": 0.9878,
+      "fp_rate": 0.1723,
+      "fn_rate": 0.1698
+    },
+    {
+      "segment": "1",
+      "rows": 937,
+      "canceled": 884,
+      "fp": 9,
+      "fn": 8,
+      "share_fp": 0.0046,
+      "share_fn": 0.0081,
+      "fp_rate": 0.1698,
+      "fn_rate": 0.009
+    },
+    {
+      "segment": "2",
+      "rows": 19,
+      "canceled": 3,
+      "fp": 5,
+      "fn": 1,
+      "share_fp": 0.0026,
+      "share_fn": 0.001,
+      "fp_rate": 0.3125,
+      "fn_rate": 0.3333
+    },
+    {
+      "segment": "3",
+      "rows": 11,
+      "canceled": 5,
+      "fp": 0,
+      "fn": 1,
+      "share_fp": 0.0,
+      "share_fn": 0.001,
+      "fp_rate": 0.0,
+      "fn_rate": 0.2
+    },
+    {
+      "segment": "11",
+      "rows": 6,
+      "canceled": 1,
+      "fp": 0,
+      "fn": 0,
+      "share_fp": 0.0,
+      "share_fn": 0.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0
+    },
+    {
+      "segment": "24",
+      "rows": 6,
+      "canceled": 6,
+      "fp": 0,
+      "fn": 0,
+      "share_fp": 0.0,
+      "share_fn": 0.0,
+      "fp_rate": null,
+      "fn_rate": 0.0
+    },
+    {
+      "segment": "25",
+      "rows": 5,
+      "canceled": 5,
+      "fp": 0,
+      "fn": 0,
+      "share_fp": 0.0,
+      "share_fn": 0.0,
+      "fp_rate": null,
+      "fn_rate": 0.0
+    },
+    {
+      "segment": "26",
+      "rows": 4,
+      "canceled": 4,
+      "fp": 0,
+      "fn": 0,
+      "share_fp": 0.0,
+      "share_fn": 0.0,
+      "fp_rate": null,
+      "fn_rate": 0.0
+    },
+    {
+      "segment": "4",
+      "rows": 4,
+      "canceled": 1,
+      "fp": 0,
+      "fn": 1,
+      "share_fp": 0.0,
+      "share_fn": 0.001,
+      "fp_rate": 0.0,
+      "fn_rate": 1.0
+    },
+    {
+      "segment": "13",
+      "rows": 3,
+      "canceled": 2,
+      "fp": 1,
+      "fn": 0,
+      "share_fp": 0.0005,
+      "share_fn": 0.0,
+      "fp_rate": 1.0,
+      "fn_rate": 0.0
+    },
+    {
+      "segment": "14",
+      "rows": 3,
+      "canceled": 3,
+      "fp": 0,
+      "fn": 0,
+      "share_fp": 0.0,
+      "share_fn": 0.0,
+      "fp_rate": null,
+      "fn_rate": 0.0
+    },
+    {
+      "segment": "6",
+      "rows": 3,
+      "canceled": 1,
+      "fp": 0,
+      "fn": 1,
+      "share_fp": 0.0,
+      "share_fn": 0.001,
+      "fp_rate": 0.0,
+      "fn_rate": 1.0
+    },
+    {
+      "segment": "19",
+      "rows": 2,
+      "canceled": 2,
+      "fp": 0,
+      "fn": 0,
+      "share_fp": 0.0,
+      "share_fn": 0.0,
+      "fp_rate": null,
+      "fn_rate": 0.0
+    }
+  ]
+}
