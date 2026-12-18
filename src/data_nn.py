@@ -8,6 +8,7 @@ that records shapes, class weights, versions, and SHA-256 checksums.
 
 from __future__ import annotations
 
+
 import argparse
 import hashlib
 import json
