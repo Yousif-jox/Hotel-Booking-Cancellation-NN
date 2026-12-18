@@ -45,8 +45,17 @@ class HotelCancellationPredictor:
         if extra:
             raise ValueError(f"Unexpected input features: {extra}")
 
+        # CSV files parse agent/company as numbers, but training kept them as
+        # string categories ("38"), so normalize identifiers before transforming.
+        bookings = bookings[expected].copy()
+        for column in ("agent", "company"):
+            if column in bookings.columns:
+                bookings[column] = bookings[column].map(
+                    lambda value: str(int(value)) if pd.notna(value) else np.nan
+                )
+
         # Preserve the training feature order before applying the fitted transformer.
-        X = self.preprocessor.transform(bookings[expected])
+        X = self.preprocessor.transform(bookings)
         if hasattr(X, "toarray"):
             X = X.toarray()
         X = np.asarray(X, dtype=np.float32)

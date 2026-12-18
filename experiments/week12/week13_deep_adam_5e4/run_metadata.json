@@ -1,0 +1,7 @@
+{
+  "seed": 42,
+  "tensorflow": "2.19.1",
+  "numpy": "2.1.3",
+  "manifest_sha256": "e2112de5a060eafc47c24d58edb18f905931b54d90b45d0f0be5487e96b93b89",
+  "use_class_weights": true
+}

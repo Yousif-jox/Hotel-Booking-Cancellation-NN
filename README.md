@@ -535,44 +535,66 @@ The active project repository is organized into the following main components:
 Hotel-Booking-Cancellation-NN/
 ├── .gitignore
 ├── README.md
-├── requirements.txt
+├── requirements.txt                # Pinned versions (Python 3.12, TF 2.19.1)
+│
+├── app/
+│   ├── demo.py                     # CLI demo with benchmarking & failure case
+│   └── samples/
+│       ├── unseen_success.csv
+│       └── failure_case.csv
 │
 ├── configs/
 │   ├── week12_shallow.json
 │   ├── week12_deep.json
 │   ├── week12_tuned.json
-│   └── week12_grid.json
+│   ├── week12_grid.json
+│   └── week13_*.json               # LR 5e-4, batch 128, no-class-weights, ES ablation
 │
 ├── data/
 │   ├── README.md
 │   └── raw/
-│       └── hotel_bookings.csv  # Download separately; not committed
+│       └── hotel_bookings.csv      # Download separately; not committed
+│
+├── evaluation/                     # Generated outputs; not committed
 │
 ├── experiments/
 │   ├── baseline_results.csv
 │   ├── baseline_details.json
 │   ├── baseline_report.md
-│   └── week12/
-│       ├── data/data_manifest.json
-│       ├── results.csv
-│       ├── selection.md
-│       └── <run_id>/config.json, history.csv, run_metadata.json
+│   ├── week12/
+│   │   ├── data/data_manifest.json
+│   │   ├── results.csv             # Append-only log (17 executed runs)
+│   │   ├── selection.md
+│   │   └── <run_id>/config.json, history.csv, run_metadata.json
+│   └── week13/
+│       ├── seeds_summary.csv       # 3-seed validation mean ± sample std
+│       ├── error_analysis_samples.csv
+│       └── test_error_segments.json
 │
-├── models/                     # Generated checkpoints; not committed
+├── models/                         # Generated checkpoints; not committed
 │
 ├── notebooks/
 │   ├── 01_eda.ipynb
 │   ├── 02_week12_evaluation.ipynb
+│   ├── 02_results.ipynb            # Final test evaluation & error analysis notebook
 │   └── legacy/
 │       ├── README.md
 │       └── bank_marketing_eda.ipynb
 │
 ├── report/
-│   ├── week12_tasks.md
-│   ├── week12_progress.md
-│   ├── week12_reproducibility.md
-│   ├── week12_evaluation.md
-│   └── week12_report.md
+│   ├── AIE231_Final_Technical_Report.pdf   # 8-page IEEE-style final report
+│   ├── AIE231_Final_Presentation.pptx      # 12-slide (10-min) team presentation
+│   ├── architecture_details.md
+│   ├── figures/                    # Learning curves, GradientTape, test & error plots
+│   ├── week12_*.md
+│   ├── week13_data_note.md
+│   ├── week13_tuning.md
+│   ├── week13_test_evaluation.md
+│   ├── week13_final_report.md
+│   ├── week13_progress.md
+│   ├── week13_reproducibility.md
+│   ├── week13_tasks.md
+│   └── week14_tasks.md
 │
 └── src/
     ├── __init__.py
@@ -581,8 +603,11 @@ Hotel-Booking-Cancellation-NN/
     ├── models.py
     ├── train.py
     ├── run_grid.py
-    ├── evaluate.py
-    ├── inference.py
+    ├── gradient_tape_demo.py       # Manual tf.GradientTape training-step check
+    ├── evaluate.py                 # Validation-only evaluation
+    ├── evaluate_test.py            # Single sealed test-set evaluation
+    ├── inference.py                # Reusable predictor with ID normalization
+    ├── predict.py                  # Single CLI inference entry point
     └── baselines.py
 ```
 
@@ -634,13 +659,66 @@ The project follows the suggested course timeline.
 | Validation evaluation of supplied checkpoints | Completed |
 | Evaluation notebook and written error analysis | Completed |
 
-### Remaining Work
+### Milestone 4 – Week 13: Results Frozen, Final Evaluation, Demo & Report
 
-The following tasks belong to later project stages and are not claimed as completed:
+| Requirement | Status |
+|---|---|
+| Tuning gaps closed (LR ×3, batch ×3, optimizers ×3, shallow vs deep) | Completed |
+| Class-weight ablation & clean data regeneration check | Completed |
+| Manual `tf.GradientTape` demo, hand parameter counts & ES ablation | Completed |
+| Final model frozen (`deep_adam_1e4`) + 3-seed validation mean ± std | Completed |
+| One-time sealed test-set evaluation (final model + both baselines) | Completed |
+| 24-sample error analysis + validation-only segment-threshold check | Completed |
+| `src/predict.py` CLI, `app/demo.py` live demo, latency & model size | Completed |
+| Final technical report PDF (8 pp.), slides (12 slides) & repro audit | Completed |
 
-- Test-set evaluation in the final evaluation stage.
-- Final report and presentation.
-- Inference demonstration for new booking records.
+### Final Results Summary (Threshold 0.5)
+
+#### Three-Seed Validation Stability (`deep_adam_1e4`, n = 17,908)
+
+| Run / Summary | Seed | Val Accuracy | Val F1 (canceled) | Val ROC-AUC | Val Macro F1 |
+|---|---:|---:|---:|---:|---:|
+| `deep_adam_1e4` (frozen) | 42 | 0.8347 | 0.7910 | 0.9288 | 0.8271 |
+| `best_seed123` | 123 | 0.8259 | 0.7857 | 0.9279 | 0.8195 |
+| `week13_final_seed2024` | 2024 | 0.8319 | 0.7910 | 0.9279 | 0.8252 |
+| **Mean ± Sample Std** | — | **0.8308 ± 0.0045** | **0.7892 ± 0.0031** | **0.9282 ± 0.0005** | **0.8240 ± 0.0039** |
+
+#### Sealed Test-Set Evaluation (Opened Once, n = 17,909)
+
+| Model | Accuracy | Precision (canceled) | Recall (canceled) | F1 (canceled) | Macro F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| **`deep_adam_1e4` (final)** | **0.8366** | **0.7441** | **0.8518** | **0.7943** | **0.8294** | **0.9298** |
+| Logistic Regression (balanced) | 0.7850 | 0.6938 | 0.7513 | 0.7214 | 0.7732 | 0.8767 |
+| Dummy (most frequent) | 0.6296 | 0.0000 | 0.0000 | 0.0000 | 0.3863 | 0.5000 |
+
+- **Final test confusion matrix (`deep_adam_1e4`):** TN = 9,332, FP = 1,943, FN = 983, TP = 5,651
+- **Model size on disk:** 1.46 MB (1,528,184 bytes)
+- **Inference time (single-row CPU, warm):** median 175–188 ms
+- **Final deliverables:** [AIE231_Final_Technical_Report.pdf](report/AIE231_Final_Technical_Report.pdf) (8-page IEEE format) & [AIE231_Final_Presentation.pptx](report/AIE231_Final_Presentation.pptx) (12 slides, 10 min)
+
+### Quickstart Commands
+
+```bash
+# 1. Install pinned environment (Python 3.12 recommended)
+pip install -r requirements.txt
+
+# 2. Place Kaggle CSV at data/raw/hotel_bookings.csv, then build NN arrays
+python -m src.data_nn --data data/raw/hotel_bookings.csv --output experiments/week12/data
+
+# 3. Verify manual GradientTape training step
+python -m src.gradient_tape_demo
+
+# 4. Run validation baselines or train a specific config
+python -m src.baselines --data data/raw/hotel_bookings.csv --output-dir experiments
+python -m src.train --config configs/week12_tuned.json --tag my_run --seed 42
+
+# 5. Evaluate sealed test set (already executed once for frozen model)
+python -m src.evaluate_test
+
+# 6. Run inference CLI & live demo (includes failure case)
+python -m src.predict --input app/samples/unseen_success.csv
+python app/demo.py --input app/samples/failure_case.csv --benchmark 100
+```
 
 ---
 
@@ -667,33 +745,27 @@ The following tasks belong to later project stages and are not claimed as comple
 
 ## 15. Project Status
 
-**Current Phase:** Week 12 – Neural-Network Development and Experimentation
+**Current Phase:** Week 13 Complete (Milestone 4 – Results Frozen & Final Deliverables Ready)
 
 ### Completed Activities
 
-- [x] Project topic selected.
-- [x] Dataset selected.
-- [x] Problem statement defined.
-- [x] Team roles assigned.
-- [x] GitHub repository created.
-- [x] Hotel booking EDA completed.
-- [x] Leakage-aware preprocessing pipeline implemented.
-- [x] Stratified train/validation/test split implemented.
-- [x] Majority-class baseline implemented and evaluated.
-- [x] Logistic Regression baseline implemented and evaluated.
-- [x] Baseline comparison documented.
-- [x] NN-ready data arrays and serialized preprocessor created.
-- [x] Shallow, deep, and tuned MLP architectures implemented.
-- [x] 12-experiment matrix executed with validation-only selection.
-- [x] Best model selected (`deep_adam_1e4`, validation F1 0.7910).
-- [x] Independent reproducibility audit completed.
-- [x] Validation evaluation of the supplied checkpoints reproduced.
-- [x] Evaluation notebook executed and written error analysis completed.
+- [x] Project topic, dataset, problem statement, team roles, and GitHub repository established.
+- [x] Hotel booking EDA, leakage-aware preprocessing pipeline, and stratified 70/15/15 split completed.
+- [x] Majority-class and balanced Logistic Regression baselines implemented and evaluated.
+- [x] NN-ready arrays (`869` features), class weights, and serialized preprocessor created and SHA-256 verified.
+- [x] Shallow (27,873 params) and deep/tuned (122,625 params; 448 non-trainable) MLPs verified by hand.
+- [x] 17-run append-only experiment log (LR ×3, batch ×3, optimizers ×3, dropout, L2, class weights, ES ablation).
+- [x] Manual `tf.GradientTape` training step verified with decreasing loss curve.
+- [x] Final model frozen (`deep_adam_1e4`) with 3-seed validation mean ± std (`0.7892 ± 0.0031` F1).
+- [x] Sealed test-set evaluation executed once (test F1 `0.7943`, ROC-AUC `0.9298`, accuracy `0.8366`).
+- [x] 24-sample error analysis, failure categories, and validation-only segment-threshold check documented.
+- [x] `src/predict.py` CLI, `app/demo.py` live demo (with failure case), latency & model size reported.
+- [x] 8-page IEEE-style PDF report (`report/AIE231_Final_Technical_Report.pdf`) and 12-slide presentation (`report/AIE231_Final_Presentation.pptx`) created.
+- [x] Pinned `requirements.txt`, reproducibility audit, and `.gitignore` hygiene check completed.
 
-### Upcoming Activities
+### Final Submission Step (Week 14)
 
-- [ ] Test-set evaluation in the final evaluation stage.
-- [ ] Final report and presentation.
+- [ ] Team review, merge `week13` into `main`, tag `v1.0`, and upload Canvas demo video.
 
 ---
 

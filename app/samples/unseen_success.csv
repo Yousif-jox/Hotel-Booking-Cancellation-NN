@@ -1,0 +1,4 @@
+hotel,lead_time,arrival_date_year,arrival_date_month,arrival_date_week_number,arrival_date_day_of_month,stays_in_weekend_nights,stays_in_week_nights,adults,children,babies,meal,country,market_segment,distribution_channel,is_repeated_guest,previous_cancellations,previous_bookings_not_canceled,reserved_room_type,deposit_type,agent,company,customer_type,adr
+Resort Hotel,9,2016,September,39,18,1,0,1,0.0,0,BB,GBR,Groups,Corporate,0,0,0,E,No Deposit,223,,Transient-Party,90.0
+City Hotel,267,2016,March,14,31,0,2,2,0.0,0,BB,PRT,Groups,TA/TO,0,0,0,A,Non Refund,1,,Transient,62.0
+City Hotel,275,2016,June,23,4,1,1,2,0.0,0,BB,PRT,Offline TA/TO,TA/TO,0,0,0,A,Non Refund,5,,Transient,62.8

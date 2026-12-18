@@ -1,0 +1,14 @@
+{
+  "epochs_trained": 100,
+  "final_val_loss": 0.3454984426498413,
+  "accuracy": 0.8340964931874023,
+  "precision_canceled": 0.7409844695972624,
+  "recall_canceled": 0.8487863711744309,
+  "f1_canceled": 0.7912304124797976,
+  "macro_f1": 0.8267942657719813,
+  "roc_auc": 0.9294580112940638,
+  "true_negatives": 9307,
+  "false_positives": 1968,
+  "false_negatives": 1003,
+  "true_positives": 5630
+}
