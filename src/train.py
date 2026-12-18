@@ -85,8 +85,10 @@ def run(config, tag, seed):
     if folder.exists() or checkpoint.exists():
         raise FileExistsError(f'Run {tag} already exists; archive it before rerunning')
     folder.mkdir(parents=True); checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    use_class_weights = bool(config.get('use_class_weights', True))
+    evaluate_final = bool(config.get('evaluate_final_weights', False))
     (folder/'config.json').write_text(json.dumps(config, indent=2))
-    (folder/'run_metadata.json').write_text(json.dumps({'seed':seed,'tensorflow':tf.__version__,'numpy':np.__version__,'manifest_sha256':hashlib.sha256((DATA/'data_manifest.json').read_bytes()).hexdigest()}, indent=2))
+    (folder/'run_metadata.json').write_text(json.dumps({'seed':seed,'tensorflow':tf.__version__,'numpy':np.__version__,'manifest_sha256':hashlib.sha256((DATA/'data_manifest.json').read_bytes()).hexdigest(),'use_class_weights':use_class_weights}, indent=2))
     train = tf.data.Dataset.from_tensor_slices((x,y)).shuffle(len(y),seed=seed,reshuffle_each_iteration=True).batch(config['batch_size']).prefetch(tf.data.AUTOTUNE)
     val = tf.data.Dataset.from_tensor_slices((xv,yv)).batch(config['batch_size']).prefetch(tf.data.AUTOTUNE)
     model = compile_model(build_model_from_config(config),config['optimizer'],config['learning_rate'])
@@ -96,7 +98,16 @@ def run(config, tag, seed):
     if early['enabled']:
         callbacks.append(tf.keras.callbacks.EarlyStopping(monitor='val_loss',mode='min',patience=early['patience'],min_delta=early['min_delta'],restore_best_weights=True))
     start = time.perf_counter()
-    history = model.fit(train,validation_data=val,epochs=config['epochs'],class_weight=weights,callbacks=callbacks,verbose=2)
+    history = model.fit(train,validation_data=val,epochs=config['epochs'],class_weight=weights if use_class_weights else None,callbacks=callbacks,verbose=2)
+    if evaluate_final:
+        if early['enabled']:
+            raise ValueError('evaluate_final_weights is only meaningful with early_stopping disabled')
+        p_final = model.predict(val.map(lambda features, labels: features),verbose=0).reshape(-1)
+        pred_final = (p_final >= .5).astype(int)
+        tn_f,fp_f,fn_f,tp_f = confusion_matrix(yv,pred_final,labels=[0,1]).ravel()
+        final_metrics = {'epochs_trained':len(history.history['loss']),'final_val_loss':float(history.history['val_loss'][-1]),'accuracy':accuracy_score(yv,pred_final),'precision_canceled':precision_score(yv,pred_final,zero_division=0),'recall_canceled':recall_score(yv,pred_final,zero_division=0),'f1_canceled':f1_score(yv,pred_final,zero_division=0),'macro_f1':f1_score(yv,pred_final,average='macro',zero_division=0),'roc_auc':roc_auc_score(yv,p_final),'true_negatives':int(tn_f),'false_positives':int(fp_f),'false_negatives':int(fn_f),'true_positives':int(tp_f)}
+        (folder/'final_weights_metrics.json').write_text(json.dumps(final_metrics, indent=2),encoding='utf-8')
+        print('final_weights_metrics', final_metrics)
     # The checkpoint is the absolute minimum validation-loss epoch in every run.
     # Run 11 trains all epochs but uses the same checkpoint rule for comparison.
     best = tf.keras.models.load_model(checkpoint)
