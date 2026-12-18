@@ -539,6 +539,7 @@ Hotel-Booking-Cancellation-NN/
 │
 ├── app/
 │   ├── demo.py                     # CLI demo with benchmarking & failure case
+│   ├── streamlit_app.py            # Interactive live web demo (defense-ready)
 │   └── samples/
 │       ├── unseen_success.csv
 │       └── failure_case.csv
@@ -567,6 +568,7 @@ Hotel-Booking-Cancellation-NN/
 │   │   ├── selection.md
 │   │   └── <run_id>/config.json, history.csv, run_metadata.json
 │   └── week13/
+│       ├── experiment_index.csv    # Complete 17-run index (date, author, params, train/val loss)
 │       ├── seeds_summary.csv       # 3-seed validation mean ± sample std
 │       ├── error_analysis_samples.csv
 │       └── test_error_segments.json
@@ -715,7 +717,11 @@ python -m src.train --config configs/week12_tuned.json --tag my_run --seed 42
 # 5. Evaluate sealed test set (already executed once for frozen model)
 python -m src.evaluate_test
 
-# 6. Run inference CLI & live demo (includes failure case)
+# 6. Run live web demo (Streamlit) for the defense, or CLI fallback
+pip install streamlit               # if not already installed
+streamlit run app/streamlit_app.py  # interactive unseen samples, failure case & custom form
+
+# CLI inference & benchmark fallback
 python -m src.predict --input app/samples/unseen_success.csv
 python app/demo.py --input app/samples/failure_case.csv --benchmark 100
 ```
