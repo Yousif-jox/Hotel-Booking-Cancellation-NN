@@ -1,4 +1,4 @@
-"""Unit tests verifying leakage policy, model architectures, and tracked deliverables.
+"""Unit tests verifying leakage policy, architectures, inference guards, and tracked artifacts.
 
 Run from the repository root with:
     python -m unittest discover -s tests -v
@@ -55,12 +55,11 @@ class TestDataLeakagePolicy(unittest.TestCase):
         self.assertNotIn(TARGET_COLUMN, X.columns)
         for col in LEAKAGE_COLUMNS:
             self.assertNotIn(col, X.columns)
-        # Numeric identifier columns must be converted to strings
         self.assertEqual(X["agent"].iloc[0], "9")
         self.assertTrue(pd.isna(X["company"].iloc[0]))
         self.assertEqual(int(y.iloc[0]), 1)
 
-    def test_stratified_split_proportions(self) -> None:
+    def test_stratified_split_proportions_and_disjointness(self) -> None:
         from src.data import create_stratified_splits
 
         n = 100
@@ -70,22 +69,19 @@ class TestDataLeakagePolicy(unittest.TestCase):
         self.assertEqual(len(splits.X_train), 70)
         self.assertEqual(len(splits.X_validation), 15)
         self.assertEqual(len(splits.X_test), 15)
-        # No index overlap across splits
         idx_train = set(splits.X_train.index)
         idx_val = set(splits.X_validation.index)
         idx_test = set(splits.X_test.index)
         self.assertFalse(idx_train & idx_val)
         self.assertFalse(idx_train & idx_test)
         self.assertFalse(idx_val & idx_test)
+        # Stratification preserves the 40% positive rate closely
+        self.assertAlmostEqual(float(splits.y_train.mean()), 0.40, places=2)
 
 
-class TestArchitecturesAndParameterCounts(unittest.TestCase):
+class TestArchitecturesAndValidation(unittest.TestCase):
     def test_parameter_counts_match_hand_calculations(self) -> None:
-        from src.models import (
-            build_deep_mlp,
-            build_shallow_mlp,
-            build_tuned_mlp,
-        )
+        from src.models import build_deep_mlp, build_shallow_mlp, build_tuned_mlp
 
         shallow = build_shallow_mlp(869)
         self.assertEqual(shallow.count_params(), 27_873)
@@ -106,6 +102,41 @@ class TestArchitecturesAndParameterCounts(unittest.TestCase):
         tuned = build_tuned_mlp(869, tuned_cfg)
         self.assertEqual(tuned.count_params(), 122_625)
 
+    def test_invalid_architecture_and_hyperparams_rejected(self) -> None:
+        from src.models import build_model_from_config, build_shallow_mlp, compile_model
+
+        with self.assertRaises(ValueError):
+            build_model_from_config({"architecture": "unknown", "input_dim": 10})
+        with self.assertRaises(ValueError):
+            build_shallow_mlp(0)
+        model = build_shallow_mlp(10)
+        with self.assertRaises(ValueError):
+            compile_model(model, optimizer="rmsprop_invalid", learning_rate=1e-3)
+        with self.assertRaises(ValueError):
+            compile_model(model, optimizer="adam", learning_rate=0.0)
+
+
+class TestInferenceGuard(unittest.TestCase):
+    def test_inference_rejects_leakage_columns_and_bad_threshold(self) -> None:
+        from src.inference import LEAKAGE_COLUMNS, HotelCancellationPredictor
+
+        # Construct lightweight predictor shell without loading .keras/.joblib files
+        pred = object.__new__(HotelCancellationPredictor)
+        pred.threshold = 0.5
+        bad_df = pd.DataFrame([{"hotel": "City Hotel", "is_canceled": 1}])
+        with self.assertRaises(ValueError):
+            pred.predict(bad_df)
+
+        bad_df2 = pd.DataFrame([{"hotel": "City Hotel", "reservation_status": "Canceled"}])
+        with self.assertRaises(ValueError):
+            pred.predict(bad_df2)
+
+        with self.assertRaises(ValueError):
+            pred.predict(pd.DataFrame())
+
+        self.assertIn("is_canceled", LEAKAGE_COLUMNS)
+        self.assertIn("reservation_status", LEAKAGE_COLUMNS)
+
 
 class TestTrackedDeliverables(unittest.TestCase):
     def test_experiment_logs_consistent(self) -> None:
@@ -116,15 +147,26 @@ class TestTrackedDeliverables(unittest.TestCase):
         self.assertEqual(len(results), 17)
         self.assertEqual(len(index), 17)
         self.assertEqual({r["run_id"] for r in results}, {r["run_id"] for r in index})
+        for col in ("date", "author", "parameter_count", "final_train_loss", "best_val_loss"):
+            self.assertIn(col, index[0])
 
     def test_three_seed_and_error_analysis_artifacts(self) -> None:
         with (ROOT / "experiments" / "week13" / "seeds_summary.csv").open(encoding="utf-8") as f:
             seeds = list(csv.DictReader(f))
-        self.assertEqual(len(seeds), 5)  # 3 seeds + mean + std_sample
+        self.assertEqual(len(seeds), 5)
 
         with (ROOT / "experiments" / "week13" / "error_analysis_samples.csv").open(encoding="utf-8") as f:
             errors = list(csv.DictReader(f))
         self.assertGreaterEqual(len(errors), 20)
+
+    def test_optimization_benchmark_artifact_valid(self) -> None:
+        bench_path = ROOT / "experiments" / "week14" / "optimization_benchmark.json"
+        data = json.loads(bench_path.read_text(encoding="utf-8"))
+        self.assertIn("validation", data["split_used"])
+        self.assertEqual(len(data["benchmarks"]), 5)
+        tflite_fp32 = next(b for b in data["benchmarks"] if "TFLite float32" in b["variant"])
+        self.assertGreater(tflite_fp32["speedup_vs_eager"], 100.0)
+        self.assertGreater(tflite_fp32["size_reduction_pct"], 50.0)
 
     def test_final_report_and_slides_present(self) -> None:
         pdf = ROOT / "report" / "AIE231_Final_Technical_Report.pdf"

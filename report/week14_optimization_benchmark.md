@@ -17,6 +17,8 @@ Single-row `model.predict()` latency on CPU (~140–188 ms) is dominated by Tens
 
 ## 2. Measured Results (CPU)
 
+![Model-size and inference-speed optimization benchmark](figures/optimization_benchmark.png)
+
 | Variant | Size on Disk | Size Reduction | Median Latency | Mean Latency | Speedup vs. Eager | Max Abs Diff (2,000 val rows) | F1 (first 2,000 val) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Keras eager `model.predict()` (1 row) | `1,492.4 KB` (`1,528,184 B`) | — | `159.226 ms` | `159.566 ms` | `1.0×` | `0.0` | `0.779306` |
