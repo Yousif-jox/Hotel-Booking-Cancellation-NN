@@ -567,11 +567,16 @@ Hotel-Booking-Cancellation-NN/
 │   │   ├── results.csv             # Append-only log (17 executed runs)
 │   │   ├── selection.md
 │   │   └── <run_id>/config.json, history.csv, run_metadata.json
-│   └── week13/
-│       ├── experiment_index.csv    # Complete 17-run index (date, author, params, train/val loss)
-│       ├── seeds_summary.csv       # 3-seed validation mean ± sample std
-│       ├── error_analysis_samples.csv
-│       └── test_error_segments.json
+│   ├── week13/
+│   │   ├── experiment_index.csv    # Complete 17-run index (date, author, params, train/val loss)
+│   │   ├── seeds_summary.csv       # 3-seed validation mean ± sample std
+│   │   ├── error_analysis_samples.csv
+│   │   └── test_error_segments.json
+│   └── week14/
+│       └── optimization_benchmark.json  # Measured Keras vs @tf.function vs TFLite benchmark
+│
+├── tests/
+│   └── test_pipeline.py            # Unit tests (leakage, params, artifacts; 7/7 pass)
 │
 ├── models/                         # Generated checkpoints; not committed
 │
@@ -596,7 +601,10 @@ Hotel-Booking-Cancellation-NN/
 │   ├── week13_progress.md
 │   ├── week13_reproducibility.md
 │   ├── week13_tasks.md
-│   └── week14_tasks.md
+│   ├── week14_tasks.md
+│   ├── week14_progress.md          # Final Week 14 submission & readiness audit
+│   ├── week14_defense_guide.md     # 10-min speaking script & full Q&A bank
+│   └── week14_optimization_benchmark.md  # Bonus: size & speed optimization results
 │
 └── src/
     ├── __init__.py
@@ -724,6 +732,10 @@ streamlit run app/streamlit_app.py  # interactive unseen samples, failure case &
 # CLI inference & benchmark fallback
 python -m src.predict --input app/samples/unseen_success.csv
 python app/demo.py --input app/samples/failure_case.csv --benchmark 100
+
+# 7. Run unit tests & bonus optimization benchmark (validation only)
+python -m unittest discover -s tests -v
+python -m src.benchmark_optimization
 ```
 
 ---
@@ -771,7 +783,8 @@ python app/demo.py --input app/samples/failure_case.csv --benchmark 100
 
 ### Final Submission Step (Week 14)
 
-- [ ] Team review, merge `week13` into `main`, tag `v1.0`, and upload Canvas demo video.
+- [x] Week 14 defense guide (`report/week14_defense_guide.md`), progress audit (`report/week14_progress.md`), unit tests (`tests/test_pipeline.py`), and TFLite/`@tf.function` optimization benchmark (`report/week14_optimization_benchmark.md`) completed and pushed.
+- [ ] Team actions outside automation: Judy/Ahmed meaningful commits from own accounts (if needed), timed 10-minute rehearsal, Canvas check, and final submission link (`v1.0`).
 
 ---
 

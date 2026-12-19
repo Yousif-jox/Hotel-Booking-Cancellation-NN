@@ -15,6 +15,10 @@ experiments/week12/data/*.joblib
 models/week12/
 evaluation/week12/
 evaluation/test/
+evaluation/optimization/
+
+# Office temporary lock files
+~$*
 
 # Week 12 rerun artifacts
 experiments/week12/*_check/
